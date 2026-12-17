@@ -1,1 +1,344 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulador | Leonardo Lopes Imóveis</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f4f3;color:#172b25;font:16px system-ui,sans-serif}header{background:#12352c;color:white;padding:24px;text-align:center}header a{color:white}main{max-width:720px;margin:24px auto;padding:16px}form,section{background:white;padding:24px;border-radius:16px;box-shadow:0 4px 20px #0001;margin-bottom:16px}h1{font-size:26px}label{display:block;font-weight:600;margin:16px 0 6px}input,select,button{width:100%;padding:13px;border:1px solid #b9c8c2;border-radius:8px;font:inherit}button{background:#176647;color:white;font-weight:bold;border:0;margin-top:16px;cursor:pointer}small{display:block;color:#52645d;line-height:1.5}output{font-size:26px;font-weight:bold}p{line-height:1.5} [hidden]{display:none!important}</style></head><body><header><strong>LEONARDO LOPES | IMÓVEIS</strong><p><a href="index.html">Voltar ao site</a></p></header><main><form id="form"><h1>Simule seu financiamento</h1><p>Planeje a compra do seu imóvel com uma estimativa inicial.</p><label for="valor">Valor do imóvel (R$)</label><input id="valor" type="number" min="1" step="0.01" required><label for="renda">Renda familiar bruta mensal (R$)</label><input id="renda" type="number" min="1" step="0.01" required><label for="nascimento">Data de nascimento (opcional)</label><input id="nascimento" type="date"><label for="dependentes">Dependentes (opcional)</label><input id="dependentes" type="number" min="0" step="1"><label for="entrada">Entrada em dinheiro (R$)</label><input id="entrada" type="number" min="0" step="0.01" value="0" required><label for="fgts">FGTS disponível (R$)</label><input id="fgts" type="number" min="0" step="0.01" value="0" required><label for="prazo">Prazo</label><select id="prazo"><option value="240">20 anos</option><option value="300">25 anos</option><option value="360">30 anos</option><option value="420" selected>35 anos</option></select><small>Idade e dependentes não alteram esta estimativa. A utilização do FGTS depende das regras aplicáveis.</small><button>Calcular simulação</button></form><section id="resultado" hidden aria-live="polite"><h2>Sua estimativa</h2><p>Valor a financiar<br><output id="saldo"></output></p><p>Primeira parcela estimada (SAC)<br><output id="parcela"></output></p><p id="analise"></p><small>Taxa hipotética de 9% efetivos ao ano. Não inclui TR, seguros, tarifas, subsídios ou despesas de compra. Não é uma simulação oficial da Caixa nem garante aprovação. Os dados ficam no navegador até você decidir compartilhar.</small><button id="enviar" type="button">Compartilhar simulação pelo WhatsApp</button></section></main><script>const el=id=>document.getElementById(id),num=id=>Number(el(id).value),br=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});let mensagem='';el('form').addEventListener('submit',e=>{e.preventDefault();const v=num('valor'),r=num('renda'),en=num('entrada'),fg=num('fgts'),n=num('prazo');if(en+fg>v){alert('A entrada e o FGTS não podem superar o valor do imóvel.');return}const s=v-en-fg,p=s/n+s*(Math.pow(1.09,1/12)-1);el('saldo').textContent=br(s);el('parcela').textContent=br(p);el('analise').textContent='Referência de 30% da renda: '+br(r*.3)+'. '+(p>r*.3?'A parcela estimada supera essa referência.':'A parcela estimada está dentro dessa referência. Isso não significa aprovação.');mensagem='Olá! Gostaria de conversar sobre minha simulação imobiliária.\nImóvel: '+br(v)+'\nRenda: '+br(r)+'\nEntrada: '+br(en)+'\nFGTS: '+br(fg)+'\nPrazo: '+n/12+' anos\nPrimeira parcela estimada: '+br(p);el('resultado').hidden=false;el('resultado').scrollIntoView({behavior:'smooth'})});el('enviar').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(mensagem),'_blank','noopener,noreferrer');</script></body></html>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador | Leonardo Lopes Imóveis</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3efe4;
+    color: #302318;
+    font: 16px system-ui, sans-serif;
+}
+
+header {
+    background: #fbf7ee;
+    padding: 24px;
+    text-align: center;
+    border-bottom: 1px solid #d9cdb9;
+}
+
+.marca {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.submarca {
+    color: #a77a31;
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+header a {
+    color: #956923;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+main {
+    max-width: 720px;
+    margin: 24px auto;
+    padding: 16px;
+}
+
+form, section {
+    background: #fffcf6;
+    padding: 26px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px #30231812;
+    margin-bottom: 20px;
+}
+
+h1, h2 {
+    font-family: Georgia, serif;
+    color: #302318;
+}
+
+h1 {
+    font-size: 32px;
+    margin-top: 10px;
+}
+
+.regiao {
+    color: #a77a31;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin: 16px 0 6px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d9cdb9;
+    border-radius: 9px;
+    font: inherit;
+}
+
+input, select {
+    background: white;
+    color: #302318;
+}
+
+input:focus, select:focus {
+    outline: 2px solid #b68b40;
+}
+
+button {
+    background: linear-gradient(135deg, #c99b48, #9e7026);
+    color: white;
+    font-weight: bold;
+    border: 0;
+    border-radius: 30px;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(0.94);
+}
+
+small {
+    display: block;
+    color: #756858;
+    line-height: 1.6;
+    margin-top: 10px;
+}
+
+output {
+    font-size: 30px;
+    font-weight: bold;
+    color: #956923;
+}
+
+p {
+    line-height: 1.6;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+footer {
+    text-align: center;
+    padding: 24px;
+    color: #756858;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="marca">LEONARDO LOPES</div>
+    <div class="submarca">MERCADO IMOBILIÁRIO</div>
+    <p><a href="index.html">← Voltar ao site de imóveis</a></p>
+</header>
+
+<main>
+
+<form id="form">
+
+    <div class="regiao">IBIPORÃ E REGIÃO</div>
+
+    <h1>Simule seu financiamento</h1>
+
+    <p>Planeje a conquista do seu imóvel com uma estimativa inicial de financiamento.</p>
+
+    <label for="valor">Valor do imóvel (R$)</label>
+    <input id="valor" type="text" inputmode="numeric"
+    placeholder="Ex: 320.000" required>
+
+    <label for="renda">Renda familiar bruta mensal (R$)</label>
+    <input id="renda" type="text" inputmode="numeric"
+    placeholder="Ex: 4.000" required>
+
+    <label for="nascimento">Data de nascimento (opcional)</label>
+    <input id="nascimento" type="date">
+
+    <label for="dependentes">Dependentes (opcional)</label>
+    <input id="dependentes" type="number" min="0" step="1"
+    placeholder="Ex: 2">
+
+    <label for="entrada">Entrada em dinheiro (R$)</label>
+    <input id="entrada" type="text" inputmode="numeric"
+    value="0" required>
+
+    <label for="fgts">FGTS disponível (R$)</label>
+    <input id="fgts" type="text" inputmode="numeric"
+    value="0" required>
+
+    <label for="prazo">Prazo de financiamento</label>
+    <select id="prazo">
+        <option value="240">20 anos</option>
+        <option value="300">25 anos</option>
+        <option value="360">30 anos</option>
+        <option value="420" selected>35 anos</option>
+    </select>
+
+    <small>
+        Idade e dependentes não alteram esta estimativa.
+        A utilização do FGTS depende das regras aplicáveis.
+    </small>
+
+    <button type="submit">Calcular simulação</button>
+
+</form>
+
+<section id="resultado" hidden aria-live="polite">
+
+    <h2>Resultado da sua simulação</h2>
+
+    <p>
+        Valor a financiar<br>
+        <output id="saldo"></output>
+    </p>
+
+    <p>
+        Primeira parcela estimada (SAC)<br>
+        <output id="parcela"></output>
+    </p>
+
+    <p id="analise"></p>
+
+    <small>
+        Simulação ilustrativa com taxa hipotética de 9% efetivos
+        ao ano. Não inclui TR, seguros, tarifas, subsídios ou
+        despesas de compra. Não representa uma simulação oficial
+        da Caixa e não garante aprovação bancária.
+        Os dados ficam no navegador até você decidir compartilhar.
+    </small>
+
+    <button id="enviar" type="button">
+        Compartilhar simulação pelo WhatsApp
+    </button>
+
+</section>
+
+</main>
+
+<footer>
+    Leonardo Lopes | Mercado Imobiliário<br>
+    Ibiporã - Paraná
+</footer>
+
+<script>
+
+const el = id => document.getElementById(id);
+
+const num = id => Number(
+    el(id).value.replace(/\./g, '')
+);
+
+const br = v => v.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+});
+
+let mensagem = '';
+
+['valor', 'renda', 'entrada', 'fgts'].forEach(id => {
+
+    const campo = el(id);
+
+    campo.addEventListener('input', () => {
+
+        const valor = campo.value.replace(/\D/g, '');
+
+        campo.value = valor
+            ? Number(valor).toLocaleString('pt-BR')
+            : '';
+
+    });
+
+});
+
+el('form').addEventListener('input', () => {
+    el('resultado').hidden = true;
+    mensagem = '';
+});
+
+el('form').addEventListener('submit', e => {
+
+    e.preventDefault();
+
+    const v = num('valor');
+    const r = num('renda');
+    const en = num('entrada');
+    const fg = num('fgts');
+    const n = num('prazo');
+
+    if (![v, r, en, fg, n].every(Number.isFinite)
+        || v <= 0 || r <= 0 || en < 0 || fg < 0 || n <= 0) {
+        alert('Preencha os valores corretamente.');
+        return;
+    }
+
+    if (en + fg > v) {
+        alert('A entrada e o FGTS não podem superar o valor do imóvel.');
+        return;
+    }
+
+    const s = v - en - fg;
+
+    const taxa = Math.pow(1.09, 1/12) - 1;
+
+    const p = s/n + s*taxa;
+
+    el('saldo').textContent = br(s);
+    el('parcela').textContent = br(p);
+
+    el('analise').textContent =
+        'Referência de 30% da renda: ' + br(r*0.3) + '. ' +
+        (p > r*0.3
+        ? 'A parcela estimada supera essa referência.'
+        : 'A parcela estimada está dentro dessa referência. Isso não significa aprovação.');
+
+    mensagem =
+        'Olá! Gostaria de conversar sobre minha simulação imobiliária.\n\n' +
+        'Valor do imóvel: ' + br(v) + '\n' +
+        'Renda familiar: ' + br(r) + '\n' +
+        'Entrada: ' + br(en) + '\n' +
+        'FGTS: ' + br(fg) + '\n' +
+        'Prazo: ' + n/12 + ' anos\n' +
+        'Valor a financiar: ' + br(s) + '\n' +
+        'Primeira parcela estimada: ' + br(p);
+
+    el('resultado').hidden = false;
+
+    el('resultado').scrollIntoView({
+        behavior: 'smooth'
+    });
+
+});
+
+el('enviar').onclick = () => {
+
+    window.open(
+        'https://wa.me/?text=' + encodeURIComponent(mensagem),
+        '_blank',
+        'noopener,noreferrer'
+    );
+
+};
+
+</script>
+
+</body>
+</html>
